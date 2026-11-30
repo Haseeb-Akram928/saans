@@ -1,0 +1,489 @@
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #eef0f3;
+  --text: #121820;
+  --muted: #5b6573;
+  --border: #dde1e6;
+  --accent: #d96400;
+  --focus: #2563eb;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(15 23 32 / 6%), 0 4px 16px rgb(15 23 32 / 6%);
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-ur: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', serif;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1016;
+    --surface: #131a22;
+    --surface-2: #1b242e;
+    --text: #e8edf2;
+    --muted: #94a0ae;
+    --border: #26313d;
+    --accent: #ff9a3d;
+    --focus: #60a5fa;
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 30%);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang='ur'] body {
+  font-family: var(--font-ur), var(--font);
+  line-height: 2.1;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 13px;
+}
+
+/* ---------- Layout ---------- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.brand-tagline {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.lang-toggle,
+.button {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 6px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lang-toggle:hover,
+.button:hover {
+  border-color: var(--muted);
+}
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 16px;
+  padding: 16px 20px;
+  min-height: 0;
+}
+
+.map-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.map {
+  flex: 1;
+  min-height: 320px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  background: var(--surface-2);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  /* room for card shadows inside the scroll area */
+  padding: 2px 4px 4px;
+  margin: -2px -4px -4px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 12px 20px 20px;
+}
+
+@media (max-width: 860px) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    padding: 12px 16px;
+  }
+
+  .map {
+    flex: none;
+    height: 55vh;
+  }
+
+  .sidebar {
+    overflow: visible;
+  }
+
+  .header {
+    padding: 12px 16px;
+  }
+
+  .footer {
+    padding: 8px 16px 16px;
+  }
+}
+
+/* ---------- Map pins ---------- */
+
+.aqi-pin-anchor {
+  background: none;
+  border: none;
+}
+
+.aqi-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  font: 700 13px/1 var(--font);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.aqi-pin:hover {
+  transform: scale(1.08);
+}
+
+.aqi-pin.is-selected {
+  transform: scale(1.2);
+  border-color: #121820;
+  box-shadow: 0 0 0 3px #fff, 0 2px 8px rgb(0 0 0 / 45%);
+}
+
+/* ---------- Legend ---------- */
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.legend-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.legend-swatch {
+  grid-row: span 2;
+  width: 10px;
+  height: 100%;
+  min-height: 26px;
+  border-radius: 3px;
+}
+
+.legend-range {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-label {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .legend {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- City card ---------- */
+
+.card,
+.ranking,
+.status {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.card-city {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.card-aqi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-family: var(--font);
+  line-height: 1;
+}
+
+.card-aqi-value {
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-aqi-unit {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+.card-category {
+  margin-top: 14px;
+  padding-inline-start: 10px;
+  border-inline-start: 4px solid;
+  font-weight: 600;
+}
+
+.card-advice {
+  margin-top: 8px;
+}
+
+.card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.card-stats div {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.card-stats dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.card-stats dd {
+  margin: 0;
+  font-weight: 600;
+  font-family: var(--font);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Ranking ---------- */
+
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.city-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.city-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  text-align: start;
+}
+
+.city-row:hover {
+  background: var(--surface-2);
+}
+
+.city-row.is-selected {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.city-rank {
+  width: 20px;
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.city-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.4;
+}
+
+.city-name {
+  font-weight: 600;
+}
+
+.city-category {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.city-aqi {
+  min-width: 48px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font: 700 14px/1.2 var(--font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* ---------- Status ---------- */
+
+.status-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/* Leaflet follows the theme. OSM has no dark tiles, so we invert them in dark mode. */
+.leaflet-container {
+  font-family: var(--font);
+}
+
+.leaflet-tile-pane {
+  filter: saturate(0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.4);
+  }
+}
+
+.leaflet-bar a,
+.leaflet-control-attribution {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+.leaflet-control-attribution a {
+  color: var(--accent) !important;
+}
