@@ -22,7 +22,7 @@
     "test": "npm run build:core && npm run test --workspaces --if-present"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "concurrently": "^9.1.2",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"
