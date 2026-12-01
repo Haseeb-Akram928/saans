@@ -1,0 +1,20 @@
+#!/bin/sh
+# Removes AI-tool attribution lines (Co-Authored-By: Claude, "Generated with
+# Claude Code", Claude-Session trailers…) from the commit message, then lets
+# the commit continue. Installed by `npm install` (core.hooksPath=.githooks).
+
+msg_file="$1"
+root="$(git rev-parse --show-toplevel)"
+# shellcheck source=../scripts/ai-attribution.sh
+. "$root/scripts/ai-attribution.sh"
+
+tmp="$msg_file.saans-tmp"
+awk -v pat="$AI_ATTRIBUTION_PATTERN" '
+  tolower($0) ~ pat { removed++; next }
+  { lines[++n] = $0 }
+  END {
+    while (n > 0 && lines[n] ~ /^[[:space:]]*$/) n--
+    for (i = 1; i <= n; i++) print lines[i]
+    if (removed) printf "commit-msg: removed %d AI attribution line(s)\n", removed > "/dev/stderr"
+  }
+' "$msg_file" > "$tmp" && mv "$tmp" "$msg_file"
