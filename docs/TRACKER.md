@@ -11,7 +11,7 @@ Status: ✅ Done · 🔄 In progress / in review · ⬜ Not started · 🌱 Good
 | M0 · Foundation | Working map, API, tests, CI | 5 / 5 |
 | M1 · Useful and shareable | Worth opening every day and worth sending to a friend | 0 / 6 |
 | M2 · Trustworthy data | Sensor data, forecasts, wider coverage, reliable ingest | 0 / 5 |
-| M3 · Platform and open data | Deployable, documented, downloadable | 0 / 7 |
+| M3 · Platform and open data | Deployable, documented, downloadable | 2 / 7 |
 | M4 · Reach | Saans shows up where people already are | 0 / 4 |
 
 ## M0 · Foundation ✅
@@ -22,7 +22,7 @@ Status: ✅ Done · 🔄 In progress / in review · ⬜ Not started · 🌱 Good
 | API with Open-Meteo ingestion and SQLite history | ✅ | 2026-11-30 |
 | Map, ranking and city card with Urdu/RTL | ✅ | 2026-11-30 |
 | Tests (82), CI, repo published | ✅ | 2026-11-30 |
-| Docs, agent rules, CI/CD pipeline, Dockerfile | 🔄 PR open | — |
+| Docs, agent rules, CI/CD pipeline, Dockerfile ([#22](https://github.com/Haseeb-Akram928/saans/pull/22)) | ✅ | 2026-12-01 |
 
 ## M1 · Useful and shareable
 
@@ -49,8 +49,8 @@ Status: ✅ Done · 🔄 In progress / in review · ⬜ Not started · 🌱 Good
 
 | # | Item | Area | Status |
 | --- | --- | --- | --- |
-| [#21](https://github.com/Haseeb-Akram928/saans/issues/21) | GitHub Actions v5 🌱 | infra | 🔄 in docs/CI-CD PR |
-| [#15](https://github.com/Haseeb-Akram928/saans/issues/15) | Dockerfile and deploy guide | infra | 🔄 in docs/CI-CD PR |
+| [#21](https://github.com/Haseeb-Akram928/saans/issues/21) | GitHub Actions v5 🌱 | infra | ✅ #22 |
+| [#15](https://github.com/Haseeb-Akram928/saans/issues/15) | Dockerfile and deploy guide | infra | ✅ #22 |
 | [#13](https://github.com/Haseeb-Akram928/saans/issues/13) | OpenAPI docs 🌱 | api | ⬜ |
 | [#14](https://github.com/Haseeb-Akram928/saans/issues/14) | Rate limiting 🌱 | api | ⬜ |
 | [#11](https://github.com/Haseeb-Akram928/saans/issues/11) | CSV export 🌱 | data, api | ⬜ |
@@ -68,7 +68,7 @@ Status: ✅ Done · 🔄 In progress / in review · ⬜ Not started · 🌱 Good
 
 ## Suggested order
 
-1. **#21, #15** (this PR), then deploy, so there's a live link.
+1. ~~**#21, #15**~~ (done in #22). Next: deploy using [DEPLOYMENT.md](DEPLOYMENT.md), so there's a live link.
 2. **#1, #4, #3**: make the app worth sharing.
 3. **#14, #13**: protect and document the public API before announcing it.
 4. Launch post.
@@ -81,4 +81,4 @@ Add one line per day you work on Saans.
 | Date | What changed | Issues / PR |
 | --- | --- | --- |
 | 2026-11-30 | Project created: core, API, web, tests, CI. Repo published, 21 issues filed | — |
-| 2026-12-01 | Docs (architecture, app flow, API, data, CI/CD, deployment, tracker), CLAUDE.md, commit-message guard, CI/CD pipeline, Dockerfile | #15, #21 |
+| 2026-12-01 | Docs (architecture, app flow, API, data, CI/CD, deployment, tracker), CLAUDE.md, commit-message guard, CI/CD pipeline, Dockerfile, ingest timeout fix. First CD run green: API image published to GHCR | #15, #21, PR #22 |
