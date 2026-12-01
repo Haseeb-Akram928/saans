@@ -7,6 +7,8 @@
 Live AQI for 16 cities · English & اردو · free public API · historical data you can download
 
 [![CI](https://github.com/Haseeb-Akram928/saans/actions/workflows/ci.yml/badge.svg)](https://github.com/Haseeb-Akram928/saans/actions/workflows/ci.yml)
+[![CD](https://github.com/Haseeb-Akram928/saans/actions/workflows/cd.yml/badge.svg)](https://github.com/Haseeb-Akram928/saans/actions/workflows/cd.yml)
+[![CodeQL](https://github.com/Haseeb-Akram928/saans/actions/workflows/codeql.yml/badge.svg)](https://github.com/Haseeb-Akram928/saans/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -113,9 +115,21 @@ saans/
 
 Adding a data source means implementing one interface ([`AirQualitySource`](apps/api/src/sources/types.ts)). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Documentation
+
+| | |
+| --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) | Components, data model, design decisions |
+| [App flow](docs/APP_FLOW.md) | Ingestion, API requests and the user journey, with diagrams |
+| [API reference](docs/API.md) | Every endpoint, field and error |
+| [Data & methodology](docs/DATA_AND_METHODOLOGY.md) | Sources, AQI breakpoints, NowCast, limitations |
+| [CI/CD](docs/CI_CD.md) | What runs on every PR and what deploys when |
+| [Deployment](docs/DEPLOYMENT.md) | Docker, Fly.io and GitHub Pages |
+| [Tracker](docs/TRACKER.md) | Milestones and progress |
+
 ## Roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list. Highlights:
+See [docs/ROADMAP.md](docs/ROADMAP.md) and the [tracker](docs/TRACKER.md). Highlights:
 
 - [ ] 72-hour history chart per city
 - [ ] OpenAQ ground-sensor source
@@ -126,8 +140,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for the full list. Highlights:
 
 ## Deploying
 
-- **API:** any Node 24 host with a persistent disk for the SQLite file (Fly.io volume, Railway, Render disk). Set `DB_PATH` to a path on that disk. See [`apps/api/.env.example`](apps/api/.env.example).
-- **Web:** any static host (Vercel, Netlify, Cloudflare Pages). Build with `VITE_API_URL=https://your-api.example.com npm run build -w @saans/web`.
+The API ships as a Docker image (published to GHCR on every green commit) and runs well on Fly.io with a volume for the SQLite file. The web app is static and deploys to GitHub Pages. Step-by-step guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Contributing
 

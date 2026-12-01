@@ -13,6 +13,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
+    "check:commits": "sh scripts/check-commit-messages.sh origin/main..HEAD",
     "build:core": "npm run build -w @saans/core",
     "dev": "npm run build:core && concurrently -n api,web -c blue,green \"npm run dev -w @saans/api\" \"npm run dev -w @saans/web\"",
     "build": "npm run build:core && npm run build -w @saans/api && npm run build -w @saans/web",

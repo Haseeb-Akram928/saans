@@ -31,7 +31,16 @@ Node.js 24 or newer is required.
 - Keep each PR focused on one change.
 - Add or update tests for any logic change. AQI maths changes must cite the EPA source.
 - Run `npm test` and `npm run typecheck` before pushing. CI runs both.
-- Use clear commit messages, e.g. `feat(api): add OpenAQ source` or `fix(web): RTL alignment in city list`.
+- Use [Conventional Commits](https://www.conventionalcommits.org/), e.g. `feat(api): add OpenAQ source` or `fix(web): RTL alignment in city list`.
+- Fill in the pull request template. CI must be green before merge (see [docs/CI_CD.md](docs/CI_CD.md)).
+
+## Commit messages and AI tools
+
+You're welcome to use AI coding tools, but **commits and PRs must not carry AI attribution**: no `Co-Authored-By: Claude …`, no "Generated with Claude Code" lines, no `Claude-Session:` trailers. You are the author of what you submit.
+
+- `npm install` sets `core.hooksPath=.githooks`, and the `commit-msg` hook strips those lines automatically.
+- CI's **Commit messages** job fails if any slip through. Fix with `git commit --amend` or an interactive rebase.
+- Agents read [CLAUDE.md](CLAUDE.md), which contains the same rule.
 
 ## Code of conduct
 

@@ -1,55 +1,39 @@
-# Roadmap and issue backlog
+# Roadmap
 
-Each item below is sized for **one focused session (a day or less)**. File them as GitHub issues and work through roughly one a day. That makes steady, real progress on your contribution graph, and the ones marked 🌱 are good first issues for new contributors.
+Where Saans is heading. Status of individual items lives in [TRACKER.md](TRACKER.md) and in [GitHub issues](https://github.com/Haseeb-Akram928/saans/issues).
 
-## Product
+## Vision
 
-1. **72-hour history chart in the city card** 🌱
-   Fetch `/v1/cities/:id/history?hours=72` when a city is selected and draw a small bar or area chart coloured by AQI band.
-2. **"Use my location"**
-   Ask for geolocation and select the nearest tracked city.
-3. **Stale-data warning** 🌱
-   If `observedAt` is more than 3 hours old, show a notice on the card.
-4. **Shareable city links** 🌱
-   Sync the selected city to the URL (`?city=lahore`) so links open the right city.
-5. **Open Graph share images**
-   Generate an image like "Lahore · AQI 412 · Hazardous" per city for WhatsApp and Twitter/X previews.
-6. **Embeddable widget**
-   A small `/embed/:city` page that news and school sites can drop in with an `<iframe>`.
-7. **Installable PWA** 🌱
-   Add a manifest and service worker so the app can be installed and opens offline with the last data.
+**Every person in Pakistan can check the air they're breathing, in their own language, and every developer, journalist and researcher can build on that data freely.**
 
-## Data
+## Themes
 
-8. **OpenAQ ground-sensor source**
-   Implement `AirQualitySource` for the OpenAQ v3 API (free key). Show sensor stations as separate map points.
-9. **Forecast endpoint**
-   Keep the CAMS forecast hours that are currently dropped and serve them from `/v1/cities/:id/forecast`.
-10. **Add more cities** 🌱
-    Mardan, Larkana, Rahim Yar Khan, Dera Ismail Khan, Gwadar, Muzaffarabad, Skardu and others.
-11. **CSV export** 🌱
-    `GET /v1/cities/:id/history.csv` for spreadsheets and research.
-12. **Nightly dataset snapshot**
-    A GitHub Action that runs an ingest and publishes a dated CSV/Parquet file as a release asset.
+### 1. Useful and shareable (M1)
 
-## Platform
+Make the app something people open every morning in smog season and send to family:
+history charts (#1), stale-data warnings (#3), shareable links (#4), readable pins (#20), "use my location" (#2) and an installable PWA (#7).
 
-13. **OpenAPI docs** 🌱
-    Add `@fastify/swagger` and serve interactive docs at `/docs`.
-14. **Rate limiting** 🌱
-    Add `@fastify/rate-limit` to the public API.
-15. **Dockerfile and deploy guide**
-    A small production image plus a step-by-step guide for Fly.io or Railway with a persistent volume.
-16. **Ingest health alerts**
-    Track failed ingests and expose them on `/health`. Optionally notify via Telegram.
-17. **End-to-end smoke test**
-    A Playwright test that loads the map, switches to Urdu and selects a city.
+### 2. Trustworthy data (M2)
 
-## Outreach
+Move from modelled estimates to real measurements where they exist, and be open about the difference:
+OpenAQ sensors (#8), forecasts (#9), more cities (#10), ingest health (#16) and a native-speaker Urdu review (#19).
 
-18. **Telegram alert bot**
-    Users subscribe to a city and get a message when AQI crosses 150, 200 or 300.
-19. **Urdu copy review** 🌱
-    Ask a native speaker to review every Urdu string and the health advice.
-20. **Launch post**
-    Write about why you built Saans. Post to r/lahore, r/pakistan, Pakistani tech Twitter/X and Show HN, ideally during smog season.
+### 3. Platform and open data (M3)
+
+Make Saans easy to deploy, safe to expose and useful to researchers:
+CI/CD and Docker (#21, #15), rate limits (#14), OpenAPI docs (#13), CSV export (#11), nightly dataset snapshots (#12) and end-to-end tests (#17).
+
+### 4. Reach (M4)
+
+Meet people where they already are:
+share images (#5), an embeddable widget for news and school sites (#6), a Telegram alert bot (#18), and a launch post once the site is live.
+
+## Later (not yet filed)
+
+- Ozone, NO₂ and SO₂ alongside particulates
+- Neighbourhood-level view for Lahore once sensor coverage allows
+- Historical comparisons ("this November vs last November")
+- WhatsApp alerts
+- More languages: Punjabi (Shahmukhi), Sindhi, Pashto
+
+Have an idea? Open an issue using the **Add a city or data source** template, or a plain issue for anything else.

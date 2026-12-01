@@ -1,4 +1,5 @@
 /** One-off ingest, e.g. from a cron job or GitHub Action: `npm run ingest -w @saans/api`. */
+import './net.js';
 import { CITIES } from './cities.js';
 import { loadConfig } from './config.js';
 import { runIngest } from './ingest.js';
