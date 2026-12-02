@@ -1,3 +1,6 @@
+# Major upgrades (TypeScript, Vite, Vitest, Node types…) are done deliberately
+# by hand, one at a time, so Dependabot only proposes minor and patch updates
+# for npm packages and the Docker base image.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -8,6 +11,9 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: 'chore(deps)'
+    ignore:
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
     groups:
       production:
         dependency-type: production
@@ -33,3 +39,7 @@ updates:
       interval: monthly
     commit-message:
       prefix: 'chore(docker)'
+    ignore:
+      # The Node major version is pinned to match .nvmrc.
+      - dependency-name: node
+        update-types: ['version-update:semver-major']
