@@ -6,12 +6,15 @@ import { CityCard } from './components/CityCard';
 import { CityList } from './components/CityList';
 import { Legend } from './components/Legend';
 import { strings, type Lang } from './i18n';
+import { pickCity, readUrlState, withUrlState } from './url-state';
 
 const REFRESH_MS = 10 * 60_000;
 const REPO_URL = 'https://github.com/Haseeb-Akram928/saans';
 const LANG_KEY = 'saans:lang';
 
 function initialLang(): Lang {
+  const fromUrl = readUrlState(window.location.search).lang;
+  if (fromUrl) return fromUrl;
   try {
     const saved = localStorage.getItem(LANG_KEY);
     if (saved === 'en' || saved === 'ur') return saved;
@@ -29,14 +32,15 @@ type State =
 export function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [state, setState] = useState<State>({ status: 'loading' });
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Seeded from ?city=, checked against the readings once they load.
+  const [selectedId, setSelectedId] = useState<string | null>(() => readUrlState(window.location.search).city);
   const t = strings(lang);
 
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
       const data = await fetchLatest(signal);
       setState({ status: 'ready', data });
-      setSelectedId((current) => current ?? data.readings[0]?.city.id ?? null);
+      setSelectedId((current) => pickCity(data.readings, current));
     } catch (error) {
       if (signal?.aborted) return;
       setState((prev) =>
@@ -60,12 +64,26 @@ export function App() {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ur' ? 'rtl' : 'ltr';
     document.title = lang === 'ur' ? 'سانس · پاکستان میں ہوا کا معیار' : 'Saans · Pakistan Air Quality';
-    try {
-      localStorage.setItem(LANG_KEY, lang);
-    } catch {
-      // ignore
-    }
   }, [lang]);
+
+  // Keep the URL shareable. Wait for data so an unknown ?city= is replaced, not kept.
+  const ready = state.status === 'ready';
+  useEffect(() => {
+    if (!ready) return;
+    const next = withUrlState(window.location.href, { city: selectedId, lang });
+    if (next !== window.location.href) window.history.replaceState(window.history.state, '', next);
+  }, [ready, selectedId, lang]);
+
+  // Saved only on an explicit switch, so opening a ?lang= link doesn't change the reader's preference.
+  const toggleLang = () => {
+    const next: Lang = lang === 'en' ? 'ur' : 'en';
+    setLang(next);
+    try {
+      localStorage.setItem(LANG_KEY, next);
+    } catch {
+      // storage can be unavailable (private mode)
+    }
+  };
 
   const readings = state.status === 'ready' ? state.data.readings : [];
   const selected = readings.find((r) => r.city.id === selectedId);
@@ -83,7 +101,7 @@ export function App() {
             <p className="brand-tagline">{t.tagline}</p>
           </div>
         </div>
-        <button type="button" className="lang-toggle" onClick={() => setLang(lang === 'en' ? 'ur' : 'en')}>
+        <button type="button" className="lang-toggle" onClick={toggleLang}>
           {t.switchLang}
         </button>
       </header>

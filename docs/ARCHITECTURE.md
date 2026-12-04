@@ -67,7 +67,7 @@ A single Node process that does two jobs:
 
 ### `apps/web`
 
-A static single-page app built with Vite. No router, no state library: one `App` component holds `lang`, the fetched data and the selected city.
+A static single-page app built with Vite. No router, no state library: one `App` component holds `lang`, the fetched data and the selected city. The selected city and language are mirrored in the URL (`?city=lahore&lang=ur`) so links can be shared.
 
 | File | Responsibility |
 | --- | --- |
@@ -77,6 +77,7 @@ A static single-page app built with Vite. No router, no state library: one `App`
 | `components/CityList.tsx` | Ranking, worst first |
 | `components/Legend.tsx` | AQI colour scale |
 | `i18n.ts` | English/Urdu strings and relative time formatting |
+| `url-state.ts` | Read and write `?city=` and `?lang=`, fall back to the worst city |
 
 ## Data model
 
