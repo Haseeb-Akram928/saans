@@ -11,8 +11,11 @@ All notable changes to Saans are documented here. The format follows [Keep a Cha
 - CI/CD pipeline: Docker smoke test in CI; CD publishes the API image to GHCR and optionally deploys to GitHub Pages and Fly.io; tag-based releases; CodeQL; Dependabot.
 - Production Dockerfile for the API and `fly.toml`.
 - `SECURITY.md`, `CODE_OF_CONDUCT.md`, pull request template.
+- Shareable city links: the selected city and language are kept in the URL (`?city=karachi`, `?lang=ur`), and opening such a link selects that city. Unknown cities fall back to the worst one.
+- Web app tests (Vitest), run by `npm test`.
 
 ### Changed
+- The language is saved only when the language button is pressed, so opening a `?lang=` link doesn't change the reader's saved preference.
 - GitHub Actions updated to `actions/checkout@v5` and `actions/setup-node@v5`.
 - Web build accepts `VITE_BASE` for hosting under a sub-path.
 

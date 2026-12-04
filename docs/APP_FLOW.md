@@ -60,8 +60,10 @@ sequenceDiagram
 
 ```mermaid
 flowchart TD
-  A([Open saans]) --> B{Saved language?}
-  B -- yes --> C[Use saved EN/UR]
+  A([Open saans]) --> A2{?lang= in URL?}
+  A2 -- yes --> C
+  A2 -- no --> B{Saved language?}
+  B -- yes --> C[Use that EN/UR]
   B -- no --> D[Use browser language]
   C --> E[Render shell + empty map]
   D --> E
@@ -70,7 +72,7 @@ flowchart TD
   F -->|error| H[Show error + Try again]
   H -->|click| F
   F -->|0 readings| I[Show 'still collecting data']
-  F -->|readings| J[Select worst city]
+  F -->|readings| J[Select ?city= if it has a reading, else worst city]
   J --> K[Map: coloured AQI pins, fit to all cities]
   J --> L[Card: AQI, band, advice, PM2.5/PM10]
   J --> M[List: ranking worst → best]
@@ -78,9 +80,19 @@ flowchart TD
   M -- click row --> N
   N --> L
   N --> O[Pan map if city is off-screen]
+  N --> S[Write ?city= to the URL, no reload]
   P([Every 10 minutes]) --> F
-  Q([Toggle اردو / English]) --> R[Swap strings, set dir=rtl/ltr, save choice]
+  Q([Toggle اردو / English]) --> R[Swap strings, set dir=rtl/ltr, save choice, write ?lang=]
 ```
+
+### Shareable links
+
+The selected city and language live in the URL, so a link opens straight to a city: `/?city=karachi`, or `/?city=lahore&lang=ur` for Urdu.
+
+- Selecting a city or switching language updates the URL with `history.replaceState`: no reload, and no extra Back-button entries.
+- `?city=` is checked once readings load. An unknown id falls back to the worst city and the URL is corrected.
+- `lang` is written only for Urdu. A link without it opens in the reader's saved or browser language.
+- The logic lives in `apps/web/src/url-state.ts`.
 
 ### States
 
@@ -94,7 +106,8 @@ flowchart TD
 
 ### Language and direction
 
-- The choice is saved in `localStorage` (`saans:lang`). If storage is unavailable the app still works.
+- Order of precedence: `?lang=` in the URL, then the saved choice, then the browser language.
+- Pressing the toggle saves the choice in `localStorage` (`saans:lang`). Opening a `?lang=` link doesn't change the saved choice. If storage is unavailable the app still works.
 - Switching to Urdu sets `<html lang="ur" dir="rtl">`, swaps to the Nastaliq font and mirrors the layout.
 - AQI numbers and units carry `dir="ltr"` so "500+" and "µg/m³" stay readable inside RTL text.
 

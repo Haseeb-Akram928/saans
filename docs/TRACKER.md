@@ -9,7 +9,7 @@ Status: ✅ Done · 🔄 In progress / in review · ⬜ Not started · 🌱 Good
 | Milestone | Goal | Done |
 | --- | --- | --- |
 | M0 · Foundation | Working map, API, tests, CI | 5 / 5 |
-| M1 · Useful and shareable | Worth opening every day and worth sending to a friend | 0 / 6 |
+| M1 · Useful and shareable | Worth opening every day and worth sending to a friend | 1 / 6 |
 | M2 · Trustworthy data | Sensor data, forecasts, wider coverage, reliable ingest | 0 / 5 |
 | M3 · Platform and open data | Deployable, documented, downloadable | 2 / 7 |
 | M4 · Reach | Saans shows up where people already are | 0 / 4 |
@@ -30,7 +30,7 @@ Status: ✅ Done · 🔄 In progress / in review · ⬜ Not started · 🌱 Good
 | --- | --- | --- | --- |
 | [#1](https://github.com/Haseeb-Akram928/saans/issues/1) | 72-hour history chart in city card 🌱 | web | ⬜ |
 | [#3](https://github.com/Haseeb-Akram928/saans/issues/3) | Stale-data warning 🌱 | web | ⬜ |
-| [#4](https://github.com/Haseeb-Akram928/saans/issues/4) | Shareable city links 🌱 | web | ⬜ |
+| [#4](https://github.com/Haseeb-Akram928/saans/issues/4) | Shareable city links 🌱 | web | ✅ #31 |
 | [#20](https://github.com/Haseeb-Akram928/saans/issues/20) | Overlapping pins in Punjab 🌱 | web | ⬜ |
 | [#2](https://github.com/Haseeb-Akram928/saans/issues/2) | "Use my location" | web | ⬜ |
 | [#7](https://github.com/Haseeb-Akram928/saans/issues/7) | Installable PWA 🌱 | web | ⬜ |
@@ -69,7 +69,7 @@ Status: ✅ Done · 🔄 In progress / in review · ⬜ Not started · 🌱 Good
 ## Suggested order
 
 1. ~~**#21, #15**~~ (done in #22). Next: deploy using [DEPLOYMENT.md](DEPLOYMENT.md), so there's a live link.
-2. **#1, #4, #3**: make the app worth sharing.
+2. **#1, ~~#4~~, #3**: make the app worth sharing (#4 done in #31).
 3. **#14, #13**: protect and document the public API before announcing it.
 4. Launch post.
 5. **#8, #10, #11**: deeper data for people who come back.
@@ -82,3 +82,4 @@ Add one line per day you work on Saans.
 | --- | --- | --- |
 | 2026-11-30 | Project created: core, API, web, tests, CI. Repo published, 21 issues filed | — |
 | 2026-12-01 | Docs (architecture, app flow, API, data, CI/CD, deployment, tracker), CLAUDE.md, commit-message guard, CI/CD pipeline, Dockerfile, ingest timeout fix. First CD run green: API image published to GHCR | #15, #21, PR #22 |
+| 2026-12-04 | Shareable city links: selected city and language kept in the URL; first web tests | #4, PR #31 |
