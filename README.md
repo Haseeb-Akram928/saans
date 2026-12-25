@@ -82,7 +82,7 @@ Base URL (local): `http://localhost:8787`. Every response is JSON and CORS is op
 
 </details>
 
-TypeScript types for every response live in [`packages/core/src/types.ts`](packages/core/src/types.ts).
+TypeScript types for every response live in [`packages/core/src/types.ts`](packages/core/src/types.ts). To try the API in Postman, see [Postman collection](docs/API.md#postman-collection).
 
 ## How the AQI is calculated
 
