@@ -1,0 +1,1417 @@
+{
+  "info": {
+    "_postman_id": "5d6f3a52-8c1e-4b7a-9f20-3e4c7b1a9d68",
+    "name": "Saans API",
+    "description": "Tests and examples for the [Saans](https://github.com/Haseeb-Akram928/saans) air-quality API for Pakistan.\n\n**To use it:** start the API with `npm run dev`, wait a few seconds for the first data, then run the whole collection in order.\n\nThe readings are modelled city-wide estimates on a ~45 km grid, not street-level sensor data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Service",
+      "description": "Is the API up, and does it have fresh data?",
+      "item": [
+        {
+          "name": "API index",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('lists the v1 endpoints', () => {",
+                  "  pm.expect(body.endpoints).to.include.members(['GET /health', 'GET /v1/cities', 'GET /v1/latest', 'GET /v1/cities/:id']);",
+                  "});",
+                  "",
+                  "pm.test('says that the data is modelled', () => {",
+                  "  pm.expect(body.source.attribution).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.source.note).to.match(/modelled/i);",
+                  "});",
+                  "",
+                  "pm.test('other websites can call the API (CORS)', () => {",
+                  "  pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.be.oneOf(['*', 'https://example.org']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://example.org"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                ""
+              ]
+            },
+            "description": "Lists the endpoints and the active data source. The `Origin` header checks that other websites may call the API."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Origin",
+                    "value": "https://example.org"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    ""
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"name\": \"Saans API\",\n  \"description\": \"Open air-quality data for Pakistan\",\n  \"endpoints\": [\n    \"GET /health\",\n    \"GET /v1/cities\",\n    \"GET /v1/latest\",\n    \"GET /v1/cities/:id\",\n    \"GET /v1/cities/:id/history?hours=1..720\"\n  ],\n  \"source\": {\n    \"id\": \"open-meteo-cams\",\n    \"name\": \"CAMS global forecast via Open-Meteo\",\n    \"attribution\": \"Copernicus Atmosphere Monitoring Service (CAMS), served by Open-Meteo.com (CC BY 4.0)\",\n    \"url\": \"https://open-meteo.com/en/docs/air-quality-api\",\n    \"note\": \"Modelled city-wide estimates on a ~45 km grid, not street-level sensor readings.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Health check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('the service is up and has data', () => {",
+                  "  pm.expect(body.status).to.equal('ok');",
+                  "  pm.expect(body.observations, 'No data yet. Wait a few seconds after starting the API, then run again').to.be.above(0);",
+                  "});",
+                  "",
+                  "pm.test('data was fetched in the last 2 hours', () => {",
+                  "  const ageHours = (Date.now() - Date.parse(body.lastIngestAt)) / 3600000;",
+                  "  pm.expect(ageHours).to.be.within(-0.1, 2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "For uptime checks. Shows how many hourly values are stored and when data was last fetched."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"ok\",\n  \"observations\": 864,\n  \"lastIngestAt\": \"2026-12-25T05:30:01.985Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cities and readings",
+      "description": "Current air quality. Run these in order: **Latest readings** picks the city for the requests after it.",
+      "item": [
+        {
+          "name": "List cities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 and the response can be cached for 5 minutes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('public, max-age=300');",
+                  "});",
+                  "",
+                  "const { cities } = pm.response.json();",
+                  "",
+                  "pm.test('every city has a unique, valid id', () => {",
+                  "  const ids = cities.map((city) => city.id);",
+                  "  pm.expect(ids).to.not.be.empty;",
+                  "  pm.expect(new Set(ids).size).to.equal(ids.length);",
+                  "  ids.forEach((id) => pm.expect(id).to.match(/^[a-z0-9-]{1,64}$/));",
+                  "});",
+                  "",
+                  "pm.test('every city has an English and an Urdu name', () => {",
+                  "  cities.forEach((city) => {",
+                  "    pm.expect(city.name, city.id).to.match(/[A-Za-z]/);",
+                  "    pm.expect(city.nameUr, city.id).to.match(/[\\u0600-\\u06FF]/);",
+                  "  });",
+                  "});",
+                  "",
+                  "pm.test('every city is inside Pakistan', () => {",
+                  "  cities.forEach((city) => {",
+                  "    pm.expect(city.lat, `${city.id} latitude`).to.be.within(23, 38);",
+                  "    pm.expect(city.lon, `${city.id} longitude`).to.be.within(60, 78);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities"
+              ]
+            },
+            "description": "All tracked cities, including ones without data yet."
+          },
+          "response": [
+            {
+              "name": "200 OK (first 2 cities)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/cities",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "cities"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "public, max-age=300"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"cities\": [\n    {\n      \"id\": \"lahore\",\n      \"name\": \"Lahore\",\n      \"nameUr\": \"لاہور\",\n      \"province\": \"Punjab\",\n      \"lat\": 31.5497,\n      \"lon\": 74.3436\n    },\n    {\n      \"id\": \"karachi\",\n      \"name\": \"Karachi\",\n      \"nameUr\": \"کراچی\",\n      \"province\": \"Sindh\",\n      \"lat\": 24.8607,\n      \"lon\": 67.0011\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Latest readings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 and the response can be cached for 5 minutes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('public, max-age=300');",
+                  "});",
+                  "",
+                  "const { readings } = pm.response.json();",
+                  "",
+                  "// New fields are allowed, because v1 of the API may add them.",
+                  "const readingSchema = {",
+                  "  type: 'object',",
+                  "  required: ['city', 'aqi', 'categoryId', 'dominantPollutant', 'exceedsScale', 'pm25', 'pm10', 'observedAt', 'sourceId'],",
+                  "  properties: {",
+                  "    city: { type: 'object', required: ['id', 'name', 'nameUr', 'province', 'lat', 'lon'] },",
+                  "    aqi: { type: 'integer', minimum: 0, maximum: 500 },",
+                  "    categoryId: { enum: ['good', 'moderate', 'usg', 'unhealthy', 'very-unhealthy', 'hazardous'] },",
+                  "    dominantPollutant: { enum: ['pm25', 'pm10'] },",
+                  "    exceedsScale: { type: 'boolean' },",
+                  "    pm25: { type: ['number', 'null'], minimum: 0 },",
+                  "    pm10: { type: ['number', 'null'], minimum: 0 },",
+                  "    observedAt: { type: 'string' },",
+                  "    sourceId: { type: 'string' },",
+                  "  },",
+                  "};",
+                  "",
+                  "pm.test('every reading has the documented shape', () => {",
+                  "  pm.response.to.have.jsonSchema({",
+                  "    type: 'object',",
+                  "    required: ['generatedAt', 'sources', 'readings'],",
+                  "    properties: { readings: { type: 'array', minItems: 1, items: readingSchema } },",
+                  "  });",
+                  "});",
+                  "",
+                  "pm.test('cities are sorted from worst to best', () => {",
+                  "  const aqis = readings.map((reading) => reading.aqi);",
+                  "  pm.expect(aqis).to.eql([...aqis].sort((a, b) => b - a));",
+                  "});",
+                  "",
+                  "pm.test('each category matches its AQI', () => {",
+                  "  // Highest AQI in each US EPA category",
+                  "  const limits = [[50, 'good'], [100, 'moderate'], [150, 'usg'], [200, 'unhealthy'], [300, 'very-unhealthy'], [500, 'hazardous']];",
+                  "  readings.forEach(({ city, aqi, categoryId }) => {",
+                  "    const [, expected] = limits.find(([max]) => aqi <= max) || [500, 'an AQI of 500 or less'];",
+                  "    pm.expect(categoryId, `${city.id} has AQI ${aqi}`).to.equal(expected);",
+                  "  });",
+                  "});",
+                  "",
+                  "pm.test('no reading is from the future', () => {",
+                  "  readings.forEach(({ city, observedAt }) => {",
+                  "    pm.expect(Date.parse(observedAt), city.id).to.be.at.most(Date.now());",
+                  "  });",
+                  "});",
+                  "",
+                  "// The next requests use the city with the worst air right now.",
+                  "if (readings.length > 0) pm.collectionVariables.set('cityId', readings[0].city.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/latest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "latest"
+              ]
+            },
+            "description": "Current reading for every city that has data, worst first.\n\nThe test script saves the worst city in the `cityId` variable, and the next requests use it."
+          },
+          "response": [
+            {
+              "name": "200 OK (first 2 readings)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/latest",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "latest"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "public, max-age=300"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"generatedAt\": \"2026-12-25T05:33:33.176Z\",\n  \"sources\": [\n    {\n      \"id\": \"open-meteo-cams\",\n      \"name\": \"CAMS global forecast via Open-Meteo\",\n      \"attribution\": \"Copernicus Atmosphere Monitoring Service (CAMS), served by Open-Meteo.com (CC BY 4.0)\",\n      \"url\": \"https://open-meteo.com/en/docs/air-quality-api\",\n      \"note\": \"Modelled city-wide estimates on a ~45 km grid, not street-level sensor readings.\"\n    }\n  ],\n  \"readings\": [\n    {\n      \"city\": {\n        \"id\": \"faisalabad\",\n        \"name\": \"Faisalabad\",\n        \"nameUr\": \"فیصل آباد\",\n        \"province\": \"Punjab\",\n        \"lat\": 31.4504,\n        \"lon\": 73.135\n      },\n      \"aqi\": 245,\n      \"categoryId\": \"very-unhealthy\",\n      \"dominantPollutant\": \"pm25\",\n      \"exceedsScale\": false,\n      \"pm25\": 169.4,\n      \"pm10\": 174.4,\n      \"observedAt\": \"2026-12-25T05:00:00.000Z\",\n      \"sourceId\": \"open-meteo-cams\"\n    },\n    {\n      \"city\": {\n        \"id\": \"sargodha\",\n        \"name\": \"Sargodha\",\n        \"nameUr\": \"سرگودھا\",\n        \"province\": \"Punjab\",\n        \"lat\": 32.0836,\n        \"lon\": 72.6711\n      },\n      \"aqi\": 234,\n      \"categoryId\": \"very-unhealthy\",\n      \"dominantPollutant\": \"pm25\",\n      \"exceedsScale\": false,\n      \"pm25\": 159.2,\n      \"pm10\": 166.8,\n      \"observedAt\": \"2026-12-25T05:00:00.000Z\",\n      \"sourceId\": \"open-meteo-cams\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "One city",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 and the response can be cached for 5 minutes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('public, max-age=300');",
+                  "});",
+                  "",
+                  "const reading = pm.response.json();",
+                  "",
+                  "pm.test('returns the city that was asked for', () => {",
+                  "  pm.expect(reading.city.id).to.equal(pm.variables.get('cityId'));",
+                  "});",
+                  "",
+                  "// The same city must not show two different numbers in two endpoints.",
+                  "pm.sendRequest(`${pm.variables.get('baseUrl')}/v1/latest`, (error, latest) => {",
+                  "  pm.test('matches the same city in /v1/latest', () => {",
+                  "    pm.expect(error).to.be.null;",
+                  "    const same = latest.json().readings.find((item) => item.city.id === reading.city.id);",
+                  "    pm.expect(reading).to.eql(same);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{cityId}}",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "Current reading for one city. Change the `cityId` variable to ask for another one.\n\nA city without recent data returns `503`. See the saved example."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/cities/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "cities",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{cityId}}",
+                      "description": "City id from GET /v1/cities"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "public, max-age=300"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"city\": {\n    \"id\": \"lahore\",\n    \"name\": \"Lahore\",\n    \"nameUr\": \"لاہور\",\n    \"province\": \"Punjab\",\n    \"lat\": 31.5497,\n    \"lon\": 74.3436\n  },\n  \"aqi\": 161,\n  \"categoryId\": \"unhealthy\",\n  \"dominantPollutant\": \"pm25\",\n  \"exceedsScale\": false,\n  \"pm25\": 70.3,\n  \"pm10\": 72.8,\n  \"observedAt\": \"2026-12-25T05:00:00.000Z\",\n  \"sourceId\": \"open-meteo-cams\"\n}"
+            },
+            {
+              "name": "503 No recent data",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/cities/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "cities",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "{{cityId}}",
+                      "description": "City id from GET /v1/cities"
+                    }
+                  ]
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": \"No recent data for this city yet\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "History",
+      "description": "Hourly values for charts, including the smallest and largest allowed windows.",
+      "item": [
+        {
+          "name": "Default window (72 hours)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 and the response can be cached for 5 minutes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('public, max-age=300');",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "const hours = 72;",
+                  "",
+                  "pm.test(`covers the last ${hours} hours`, () => {",
+                  "  pm.expect(body.hours).to.equal(hours);",
+                  "  const oldestAllowed = Date.now() - hours * 3600000 - 60000; // 1 minute for clock differences",
+                  "  body.points.forEach(({ time }) => pm.expect(Date.parse(time), time).to.be.within(oldestAllowed, Date.now()));",
+                  "});",
+                  "",
+                  "pm.test('has one point per hour at most, oldest first', () => {",
+                  "  const times = body.points.map((point) => Date.parse(point.time));",
+                  "  times.forEach((time, i) => {",
+                  "    pm.expect(time % 3600000, 'starts on the hour').to.equal(0);",
+                  "    if (i > 0) pm.expect(time, 'later than the point before').to.be.above(times[i - 1]);",
+                  "  });",
+                  "});",
+                  "",
+                  "pm.test('has data to draw a chart', () => {",
+                  "  pm.expect(body.points).to.not.be.empty;",
+                  "  body.points.forEach((point) => pm.expect(point).to.include.all.keys('time', 'pm25', 'pm10', 'aqi'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id",
+                "history"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{cityId}}",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "Hourly values, oldest first. Without `hours`, the API returns the last 72 hours.\n\n`aqi` here is for a single hour, so it moves faster than the main reading, which uses NowCast."
+          },
+          "response": []
+        },
+        {
+          "name": "Chosen window",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 and the response can be cached for 5 minutes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('public, max-age=300');",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "const hours = Number(pm.variables.get('historyHours'));",
+                  "",
+                  "pm.test(`covers the last ${hours} hours`, () => {",
+                  "  pm.expect(body.hours).to.equal(hours);",
+                  "  const oldestAllowed = Date.now() - hours * 3600000 - 60000; // 1 minute for clock differences",
+                  "  body.points.forEach(({ time }) => pm.expect(Date.parse(time), time).to.be.within(oldestAllowed, Date.now()));",
+                  "});",
+                  "",
+                  "pm.test('has one point per hour at most, oldest first', () => {",
+                  "  const times = body.points.map((point) => Date.parse(point.time));",
+                  "  times.forEach((time, i) => {",
+                  "    pm.expect(time % 3600000, 'starts on the hour').to.equal(0);",
+                  "    if (i > 0) pm.expect(time, 'later than the point before').to.be.above(times[i - 1]);",
+                  "  });",
+                  "});",
+                  "",
+                  "pm.test('has data to draw a chart', () => {",
+                  "  pm.expect(body.points).to.not.be.empty;",
+                  "  body.points.forEach((point) => pm.expect(point).to.include.all.keys('time', 'pm25', 'pm10', 'aqi'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id/history?hours={{historyHours}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "hours",
+                  "value": "{{historyHours}}",
+                  "description": "Whole number from 1 to 720. Default 72"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{cityId}}",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "Hourly values for the number of hours in the `historyHours` variable."
+          },
+          "response": [
+            {
+              "name": "200 OK (3 hours)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/cities/:id/history?hours=3",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "cities",
+                    ":id",
+                    "history"
+                  ],
+                  "query": [
+                    {
+                      "key": "hours",
+                      "value": "3",
+                      "description": "Whole number from 1 to 720. Default 72"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "lahore",
+                      "description": "City id from GET /v1/cities"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "public, max-age=300"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"city\": {\n    \"id\": \"lahore\",\n    \"name\": \"Lahore\",\n    \"nameUr\": \"لاہور\",\n    \"province\": \"Punjab\",\n    \"lat\": 31.5497,\n    \"lon\": 74.3436\n  },\n  \"hours\": 3,\n  \"sourceId\": \"open-meteo-cams\",\n  \"points\": [\n    {\n      \"time\": \"2026-12-25T03:00:00.000Z\",\n      \"pm25\": 69.8,\n      \"pm10\": 71.9,\n      \"aqi\": 161\n    },\n    {\n      \"time\": \"2026-12-25T04:00:00.000Z\",\n      \"pm25\": 71.7,\n      \"pm10\": 73.6,\n      \"aqi\": 162\n    },\n    {\n      \"time\": \"2026-12-25T05:00:00.000Z\",\n      \"pm25\": 65.9,\n      \"pm10\": 68.7,\n      \"aqi\": 158\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Smallest window (1 hour)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 and the response can be cached for 5 minutes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('public, max-age=300');",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "const hours = 1;",
+                  "",
+                  "pm.test(`covers the last ${hours} hours`, () => {",
+                  "  pm.expect(body.hours).to.equal(hours);",
+                  "  const oldestAllowed = Date.now() - hours * 3600000 - 60000; // 1 minute for clock differences",
+                  "  body.points.forEach(({ time }) => pm.expect(Date.parse(time), time).to.be.within(oldestAllowed, Date.now()));",
+                  "});",
+                  "",
+                  "pm.test('has one point per hour at most, oldest first', () => {",
+                  "  const times = body.points.map((point) => Date.parse(point.time));",
+                  "  times.forEach((time, i) => {",
+                  "    pm.expect(time % 3600000, 'starts on the hour').to.equal(0);",
+                  "    if (i > 0) pm.expect(time, 'later than the point before').to.be.above(times[i - 1]);",
+                  "  });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id/history?hours=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "hours",
+                  "value": "1",
+                  "description": "Whole number from 1 to 720. Default 72"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{cityId}}",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "The smallest allowed value."
+          },
+          "response": []
+        },
+        {
+          "name": "Largest window (720 hours)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 and the response can be cached for 5 minutes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('public, max-age=300');",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "const hours = 720;",
+                  "",
+                  "pm.test(`covers the last ${hours} hours`, () => {",
+                  "  pm.expect(body.hours).to.equal(hours);",
+                  "  const oldestAllowed = Date.now() - hours * 3600000 - 60000; // 1 minute for clock differences",
+                  "  body.points.forEach(({ time }) => pm.expect(Date.parse(time), time).to.be.within(oldestAllowed, Date.now()));",
+                  "});",
+                  "",
+                  "pm.test('has one point per hour at most, oldest first', () => {",
+                  "  const times = body.points.map((point) => Date.parse(point.time));",
+                  "  times.forEach((time, i) => {",
+                  "    pm.expect(time % 3600000, 'starts on the hour').to.equal(0);",
+                  "    if (i > 0) pm.expect(time, 'later than the point before').to.be.above(times[i - 1]);",
+                  "  });",
+                  "});",
+                  "",
+                  "pm.test('has data to draw a chart', () => {",
+                  "  pm.expect(body.points).to.not.be.empty;",
+                  "  body.points.forEach((point) => pm.expect(point).to.include.all.keys('time', 'pm25', 'pm10', 'aqi'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id/history?hours=720",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "hours",
+                  "value": "720",
+                  "description": "Whole number from 1 to 720. Default 72"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{cityId}}",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "The largest allowed value (30 days). A new database returns fewer points, because history builds up over time."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Errors",
+      "description": "Wrong requests must fail with a clear message and must not be cached.",
+      "item": [
+        {
+          "name": "Unknown city",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404 and says what was not found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().error).to.equal('Unknown city');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "atlantis",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "The id is valid, but no such city is tracked."
+          },
+          "response": [
+            {
+              "name": "404 Unknown city",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/cities/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "cities",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "atlantis",
+                      "description": "City id from GET /v1/cities"
+                    }
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": \"Unknown city\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "City id in capitals",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400 and names the wrong parameter', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.code).to.equal('FST_ERR_VALIDATION');",
+                  "  pm.expect(body.message).to.include('params/id must match pattern');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "LAHORE",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "City ids are lowercase."
+          },
+          "response": [
+            {
+              "name": "400 Invalid id",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/cities/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "cities",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "LAHORE",
+                      "description": "City id from GET /v1/cities"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 400,\n  \"code\": \"FST_ERR_VALIDATION\",\n  \"error\": \"Bad Request\",\n  \"message\": \"params/id must match pattern \\\"^[a-z0-9-]{1,64}$\\\"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "City id too long",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('longId', 'a'.repeat(65));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400 and names the wrong parameter', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.code).to.equal('FST_ERR_VALIDATION');",
+                  "  pm.expect(body.message).to.include('params/id must match pattern');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{longId}}",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "The limit is 64 characters. The pre-request script makes an id with 65."
+          },
+          "response": []
+        },
+        {
+          "name": "History of an unknown city",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404 and says what was not found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().error).to.equal('Unknown city');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id",
+                "history"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "atlantis",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "The history endpoint also rejects unknown cities."
+          },
+          "response": []
+        },
+        {
+          "name": "Hours below the minimum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400 and names the wrong parameter', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.code).to.equal('FST_ERR_VALIDATION');",
+                  "  pm.expect(body.message).to.include('querystring/hours must be >= 1');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id/history?hours=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "hours",
+                  "value": "0",
+                  "description": "Whole number from 1 to 720. Default 72"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "lahore",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "One below the smallest allowed value."
+          },
+          "response": [
+            {
+              "name": "400 Below the minimum",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/cities/:id/history?hours=0",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "cities",
+                    ":id",
+                    "history"
+                  ],
+                  "query": [
+                    {
+                      "key": "hours",
+                      "value": "0",
+                      "description": "Whole number from 1 to 720. Default 72"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "lahore",
+                      "description": "City id from GET /v1/cities"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"statusCode\": 400,\n  \"code\": \"FST_ERR_VALIDATION\",\n  \"error\": \"Bad Request\",\n  \"message\": \"querystring/hours must be >= 1\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Hours above the maximum",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400 and names the wrong parameter', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.code).to.equal('FST_ERR_VALIDATION');",
+                  "  pm.expect(body.message).to.include('querystring/hours must be <= 720');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id/history?hours=721",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "hours",
+                  "value": "721",
+                  "description": "Whole number from 1 to 720. Default 72"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "lahore",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "One above the largest allowed value."
+          },
+          "response": []
+        },
+        {
+          "name": "Hours is not a number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 400 and names the wrong parameter', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.code).to.equal('FST_ERR_VALIDATION');",
+                  "  pm.expect(body.message).to.include('querystring/hours must be integer');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/cities/:id/history?hours=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "cities",
+                ":id",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "hours",
+                  "value": "abc",
+                  "description": "Whole number from 1 to 720. Default 72"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "lahore",
+                  "description": "City id from GET /v1/cities"
+                }
+              ]
+            },
+            "description": "Text instead of a number."
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown API version",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404 and says what was not found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().message).to.equal('Route GET:/v2/latest not found');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v2/latest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v2",
+                "latest"
+              ]
+            },
+            "description": "Only version 1 exists."
+          },
+          "response": []
+        },
+        {
+          "name": "Method not allowed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404 and says what was not found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().message).to.equal('Route POST:/v1/latest not found');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/latest",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "latest"
+              ]
+            },
+            "description": "The API is read-only, so other methods are not found."
+          },
+          "response": []
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Runs after every request in this folder.",
+              "pm.test('the error has a readable message', () => {",
+              "  pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+              "});",
+              "",
+              "pm.test('errors are not cached', () => {",
+              "  pm.expect(pm.response.headers.has('Cache-Control')).to.be.false;",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Runs after every request in the collection.",
+          "const maxMs = Number(pm.variables.get('maxResponseMs'));",
+          "",
+          "pm.test(`responds in under ${maxMs} ms`, () => {",
+          "  pm.expect(pm.response.responseTime).to.be.below(maxMs);",
+          "});",
+          "",
+          "pm.test('returns JSON', () => {",
+          "  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+          "  pm.response.to.be.json;",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8787"
+    },
+    {
+      "key": "maxResponseMs",
+      "value": "1000"
+    },
+    {
+      "key": "cityId",
+      "value": "lahore"
+    },
+    {
+      "key": "historyHours",
+      "value": "24"
+    }
+  ]
+}

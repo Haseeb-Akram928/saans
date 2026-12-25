@@ -117,6 +117,22 @@ For uptime monitors and container health checks. Not cached.
 
 Lists the endpoints and the active data source.
 
+## Postman collection
+
+[`docs/postman/`](postman) has a Postman collection with 18 requests, tests for every endpoint and for the `400` and `404` errors, and saved example responses. The `503` error is a saved example only, because it needs an empty database.
+
+1. In Postman, choose **Import** and add both files: `saans.postman_collection.json` and `saans-local.postman_environment.json`.
+2. Select the **Saans (local)** environment.
+3. Start the API with `npm run dev` and wait a few seconds for the first data.
+4. Open the **Saans API** collection, choose **Run**, and keep the requests in order.
+
+| Variable | Default | Use it to… |
+| --- | --- | --- |
+| `baseUrl` | `http://localhost:8787` | test another server |
+| `maxResponseMs` | `1000` | set the slowest response you accept |
+| `cityId` | `lahore` | choose a city. **Latest readings** replaces it with the city that has the worst air |
+| `historyHours` | `24` | choose the history window (1–720) |
+
 ## Examples
 
 ```bash
