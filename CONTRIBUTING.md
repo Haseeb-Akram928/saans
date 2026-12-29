@@ -16,12 +16,13 @@ Node.js 24 or newer is required.
 ## Easy ways to help
 
 - **Add a city.** Append it to [`apps/api/src/cities.ts`](apps/api/src/cities.ts) with its Urdu name and approximate centre coordinates.
+- **Name a sensor in Urdu.** Most ground stations only have an English name. Add Urdu ones to `STATION_NAMES_UR` in [`apps/api/src/stations.ts`](apps/api/src/stations.ts).
 - **Improve the Urdu.** All UI text is in [`apps/web/src/i18n.ts`](apps/web/src/i18n.ts) and the health advice is in [`packages/core/src/categories.ts`](packages/core/src/categories.ts). Native speakers are very welcome to review it.
 - **Pick an issue** labelled `good first issue`.
 
 ## Adding a data source
 
-1. Create `apps/api/src/sources/<name>.ts` that implements `AirQualitySource` from [`sources/types.ts`](apps/api/src/sources/types.ts).
+1. Create `apps/api/src/sources/<name>.ts` that implements `AirQualitySource` from [`sources/types.ts`](apps/api/src/sources/types.ts). For ground sensors, implement `StationSource` and see `openaq.ts`.
 2. Normalise everything to hourly UTC observations in µg/m³. Drop forecasts and obviously broken values.
 3. Accept `fetchImpl` and `now` as options so tests never hit the network. See `open-meteo.ts` and its tests.
 4. Document the source's licence and limitations in the README table.

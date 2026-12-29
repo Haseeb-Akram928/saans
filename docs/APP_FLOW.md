@@ -27,6 +27,18 @@ sequenceDiagram
 
 **On failure** (network error, HTTP error, unexpected shape): the error is logged, nothing is written, and the next tick tries again. Because each run re-requests two days, a missed run leaves no gap.
 
+### Ground stations
+
+If `OPENAQ_API_KEY` is set, `runStationIngest` runs on the same timer, but separately from the cities:
+
+1. Get the list of stations in Pakistan (one request), keep the usable ones and save them to `stations`.
+2. Skip every station that hasn't finished a new hour since the last run.
+3. For the rest, fetch two days of hourly values, one station at a time, and upsert them into `station_observations`.
+
+Requests are at least 1.1 seconds apart, because OpenAQ allows 60 a minute. The first run takes 3–4 minutes. After that, a run with nothing new takes seconds.
+
+If OpenAQ's hourly endpoint fails for a station whose raw values are already hourly means, the latest value is stored instead. Any other failure is logged and that station is tried again on the next run.
+
 ## 2. API request: database → reading
 
 Example: `GET /v1/latest`.
@@ -56,6 +68,8 @@ sequenceDiagram
 
 `GET /v1/cities/:id/history` skips NowCast and returns each stored hour with its own single-hour AQI, which is what a chart needs.
 
+`GET /v1/stations` works like `/v1/latest`, but reads `station_observations` and checks the age of the newest hour first. Stations that are stale, stuck or very different from their neighbours get no AQI ([rules](DATA_AND_METHODOLOGY.md#ground-stations)).
+
 ## 3. Web app: what the user sees
 
 ```mermaid
@@ -76,6 +90,8 @@ flowchart TD
   J --> K[Map: coloured AQI pins, fit to all cities]
   J --> L[Card: AQI, band, advice, PM2.5/PM10]
   J --> M[List: ranking worst → best]
+  E --> U[GET /v1/stations]
+  U -->|stations in selected city| V[Sensor list: worst 5, then 'Show all']
   K -- click pin --> N[Select that city]
   M -- click row --> N
   N --> L
@@ -103,6 +119,8 @@ The selected city and language live in the URL, so a link opens straight to a ci
 | Error (background refresh) | Previous data stays visible | Stale data beats a blank screen; a stale warning is planned (#3) |
 | Empty | "No readings yet…" | API just started and hasn't ingested |
 | Ready | Pins, selected city card, ranking | Selection survives refreshes |
+| Stations in the selected city | Sensor list below the city card. A row opens to show the hour, PM2.5 and source | Hidden if there are none or `/v1/stations` fails |
+| Station without an AQI | Listed last, with the reason and its last hour | |
 
 ### Language and direction
 

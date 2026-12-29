@@ -17,6 +17,9 @@ Any Docker host with a persistent volume works for the API (Railway, Render, a V
 | `HOST` | `0.0.0.0` | |
 | `DB_PATH` | `./data/saans.db` (`/data/saans.db` in Docker) | Must be on a persistent disk in production |
 | `INGEST_INTERVAL_MINUTES` | `30` | Minimum 5 |
+| `OPENAQ_API_KEY` | not set | [Free key](https://explore.openaq.org/register) for ground stations. They are skipped without it. Keep it secret |
+
+For local development, copy `apps/api/.env.example` to `apps/api/.env`. `npm run dev` and `npm run ingest` load it. In production, set real environment variables.
 
 The web app reads `VITE_API_URL` (API base URL) and `VITE_BASE` (path prefix, e.g. `/saans/` on GitHub Pages) **at build time**.
 
@@ -49,6 +52,12 @@ fly deploy --app saans-api
 
 # 5. Check it
 curl https://saans-api.fly.dev/health
+```
+
+To turn on ground stations, add your OpenAQ key as a secret:
+
+```bash
+fly secrets set OPENAQ_API_KEY=your-key --app saans-api
 ```
 
 Then let CD take over:
@@ -91,6 +100,7 @@ Merge to `main`. CD publishes a new image and deploys it. To pin or roll back, s
 | Symptom | Check |
 | --- | --- |
 | `/health` shows `lastIngestAt: null` | Logs (`fly logs`): can the machine reach `air-quality-api.open-meteo.com`? |
+| `/health` shows `lastStationIngestAt: null` | The first run takes 3–4 minutes. After that: is `OPENAQ_API_KEY` set? Logs say `skipping ground stations` without it, and `401` if the key is wrong |
 | Web shows "Could not load air quality data" | Is `VITE_API_URL` correct in the build? Open `<API_URL>/v1/latest` in a browser |
 | Data resets after every deploy | `DB_PATH` isn't on the volume, or the volume isn't mounted at `/data` |
 | Pages shows a blank page | `VITE_BASE` must match the repo name, e.g. `/saans/` |

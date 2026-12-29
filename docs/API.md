@@ -19,7 +19,7 @@ TypeScript types for every response are in [`packages/core/src/types.ts`](../pac
 | Status | When | Body |
 | --- | --- | --- |
 | `400` | Invalid path or query parameter | Fastify validation error: `{ "statusCode": 400, "code": "FST_ERR_VALIDATION", "error": "Bad Request", "message": "…" }` |
-| `404` | Unknown city id | `{ "error": "Unknown city" }` |
+| `404` | Unknown city or station id | `{ "error": "Unknown city" }` or `{ "error": "Unknown station" }` |
 | `503` | City exists but has no recent data yet | `{ "error": "No recent data for this city yet" }` |
 
 ## Endpoints
@@ -105,21 +105,85 @@ Hourly values, **oldest first**, for charts and analysis.
 
 `aqi` here is the **single-hour** AQI, not NowCast, so it moves faster than the headline number.
 
+### `GET /v1/stations`
+
+Current reading for every **ground station** in Pakistan that reported in the last 7 days, by name. These are measurements at one spot. They are separate from the modelled city readings and never affect them.
+
+```json
+{
+  "generatedAt": "2026-12-29T15:56:56.132Z",
+  "sources": [ { "id": "openaq", "name": "Ground sensors via OpenAQ", "attribution": "…", "url": "https://openaq.org", "note": "…" } ],
+  "readings": [
+    {
+      "station": {
+        "id": "openaq-6135351",
+        "cityId": "lahore",
+        "name": "Hiking & Mountaineering Club GCU Lahore",
+        "nameUr": "ہائیکنگ اینڈ ماؤنٹینیئرنگ کلب جی سی یو لاہور",
+        "lat": 31.5741,
+        "lon": 74.308,
+        "instrument": "AirVisual",
+        "isReferenceMonitor": false,
+        "attribution": "Pakistan Air Quality Initiative (PAQI پاکی), via Hawanama and OpenAQ (CC BY 4.0)",
+        "url": "https://explore.openaq.org/locations/6135351"
+      },
+      "status": "current",
+      "aqi": 359,
+      "categoryId": "hazardous",
+      "dominantPollutant": "pm25",
+      "exceedsScale": false,
+      "pm25": 254.9,
+      "pm10": null,
+      "observedAt": "2026-12-29T12:00:00.000Z",
+      "sourceId": "openaq"
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `status` | `current`: has an AQI. `stale`: the newest hour started more than 6 hours ago. `insufficient`: too few recent hours for NowCast. `suspect`: the sensor is stuck or very different from its neighbours ([rules](DATA_AND_METHODOLOGY.md#ground-stations)) |
+| `aqi`, `categoryId`, `dominantPollutant`, `pm25`, `pm10` | As for cities, but `null` unless `status` is `current`. `pm10` is also `null` when the station doesn't measure it |
+| `observedAt` | Start of the most recent hour the station reported. Show it next to the value: stations can be hours behind |
+| `station.cityId` | The nearest tracked city within 25 km, or `null` |
+| `station.nameUr` | Urdu name, or `null` when nobody has added one. Show `name` instead |
+| `station.attribution` | Owner, provider and licence. **Show this wherever you use the reading** |
+| `station.isReferenceMonitor` | `false` for low-cost sensors |
+
+`readings` is empty until the server has an OpenAQ key (`OPENAQ_API_KEY`) and has fetched data.
+
+### `GET /v1/stations/:id/history`
+
+Hourly values from one station, **oldest first**. Takes the same `hours` query and returns the same `points` as the city history, with `station` instead of `city`. Hours the station didn't report are left out.
+
+Stations that stopped reporting drop out of the list, but their history stays here.
+
+Errors: `400` (bad id or `hours`), `404` (unknown station, or no OpenAQ data fetched yet).
+
 ### `GET /health`
 
 For uptime monitors and container health checks. Not cached.
 
 ```json
-{ "status": "ok", "observations": 1040, "lastIngestAt": "2026-11-30T16:33:56.358Z" }
+{
+  "status": "ok",
+  "observations": 1040,
+  "lastIngestAt": "2026-11-30T16:33:56.358Z",
+  "stationObservations": 4174,
+  "lastStationIngestAt": "2026-11-30T16:33:57.120Z"
+}
 ```
+
+`lastStationIngestAt` is `null` until at least one station has been fetched, for example when `OPENAQ_API_KEY` isn't set.
 
 ### `GET /`
 
-Lists the endpoints and the active data source.
+Lists the endpoints and the data sources: `source` for cities and `stationSource` for ground stations.
 
 ## Postman collection
 
-[`docs/postman/`](postman) has a Postman collection with 18 requests, tests for every endpoint and for the `400` and `404` errors, and saved example responses. The `503` error is a saved example only, because it needs an empty database.
+[`docs/postman/`](postman) has a Postman collection with 21 requests, tests for every endpoint and for the `400` and `404` errors, and saved example responses. The `503` error is a saved example only, because it needs an empty database.
 
 1. In Postman, choose **Import** and add both files: `saans.postman_collection.json` and `saans-local.postman_environment.json`.
 2. Select the **Saans (local)** environment.
@@ -132,6 +196,7 @@ Lists the endpoints and the active data source.
 | `maxResponseMs` | `1000` | set the slowest response you accept |
 | `cityId` | `lahore` | choose a city. **Latest readings** replaces it with the city that has the worst air |
 | `historyHours` | `24` | choose the history window (1–720) |
+| `stationId` | `openaq-6135351` | choose a ground station. **Ground stations** replaces it with the first one listed |
 
 ## Examples
 

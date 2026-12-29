@@ -14,6 +14,7 @@ All notable changes to Saans are documented here. The format follows [Keep a Cha
 - Shareable city links: the selected city and language are kept in the URL (`?city=karachi`, `?lang=ur`), and opening such a link selects that city. Unknown cities fall back to the worst one.
 - Web app tests (Vitest), run by `npm test`.
 - Postman collection and local environment for the API, with tests and example responses (`docs/postman/`).
+- Ground stations: about 150 low-cost sensors across Pakistan, found automatically on OpenAQ. They have their own tables, endpoints (`/v1/stations`, `/v1/stations/:id/history`) and list in the app, and never change city readings. Stale, stuck or unbelievable sensors get no AQI. Needs a free `OPENAQ_API_KEY`.
 
 ### Changed
 - The language is saved only when the language button is pressed, so opening a `?lang=` link doesn't change the reader's saved preference.
@@ -21,6 +22,7 @@ All notable changes to Saans are documented here. The format follows [Keep a Cha
 - Web build accepts `VITE_BASE` for hosting under a sub-path.
 
 ### Fixed
+- `npm run dev` and `npm run ingest` now load `apps/api/.env`, as `.env.example` says.
 - Ingestion no longer fails with `ETIMEDOUT` on slow links or networks that return unroutable IPv6 addresses (such as Docker Desktop). Node's per-address connection attempt timeout is raised from 250 ms to 2 s.
 
 ## [0.1.0] - 2026-11-30
