@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "5d6f3a52-8c1e-4b7a-9f20-3e4c7b1a9d68",
     "name": "Saans API",
-    "description": "Tests and examples for the [Saans](https://github.com/Haseeb-Akram928/saans) air-quality API for Pakistan.\n\n**To use it:** start the API with `npm run dev`, wait a few seconds for the first data, then run the whole collection in order.\n\nThe readings are modelled city-wide estimates on a ~45 km grid, not street-level sensor data.",
+    "description": "Tests and examples for the [Saans](https://github.com/Haseeb-Akram928/saans) air-quality API for Pakistan.\n\n**To use it:** start the API with `npm run dev`, wait a few seconds for the first data, then run the whole collection in order.\n\nCity readings are modelled estimates on a ~45 km grid, not street-level sensor data. Ground stations have their own folder.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -88,7 +88,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"name\": \"Saans API\",\n  \"description\": \"Open air-quality data for Pakistan\",\n  \"endpoints\": [\n    \"GET /health\",\n    \"GET /v1/cities\",\n    \"GET /v1/latest\",\n    \"GET /v1/cities/:id\",\n    \"GET /v1/cities/:id/history?hours=1..720\"\n  ],\n  \"source\": {\n    \"id\": \"open-meteo-cams\",\n    \"name\": \"CAMS global forecast via Open-Meteo\",\n    \"attribution\": \"Copernicus Atmosphere Monitoring Service (CAMS), served by Open-Meteo.com (CC BY 4.0)\",\n    \"url\": \"https://open-meteo.com/en/docs/air-quality-api\",\n    \"note\": \"Modelled city-wide estimates on a ~45 km grid, not street-level sensor readings.\"\n  }\n}"
+              "body": "{\n  \"name\": \"Saans API\",\n  \"description\": \"Open air-quality data for Pakistan\",\n  \"endpoints\": [\n    \"GET /health\",\n    \"GET /v1/cities\",\n    \"GET /v1/latest\",\n    \"GET /v1/cities/:id\",\n    \"GET /v1/cities/:id/history?hours=1..720\",\n    \"GET /v1/stations\",\n    \"GET /v1/stations/:id/history?hours=1..720\"\n  ],\n  \"source\": {\n    \"id\": \"open-meteo-cams\",\n    \"name\": \"CAMS global forecast via Open-Meteo\",\n    \"attribution\": \"Copernicus Atmosphere Monitoring Service (CAMS), served by Open-Meteo.com (CC BY 4.0)\",\n    \"url\": \"https://open-meteo.com/en/docs/air-quality-api\",\n    \"note\": \"Modelled city-wide estimates on a ~45 km grid, not street-level sensor readings.\"\n  },\n  \"stationSource\": {\n    \"id\": \"openaq\",\n    \"name\": \"Ground sensors via OpenAQ\",\n    \"attribution\": \"OpenAQ and the station owners. Each station lists its own attribution and licence.\",\n    \"url\": \"https://openaq.org\",\n    \"note\": \"Measured at one spot by a single sensor, not a city-wide value. Low-cost sensors can read high in humid air.\"\n  }\n}"
             }
           ]
         },
@@ -157,7 +157,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"status\": \"ok\",\n  \"observations\": 864,\n  \"lastIngestAt\": \"2026-12-25T05:30:01.985Z\"\n}"
+              "body": "{\n  \"status\": \"ok\",\n  \"observations\": 864,\n  \"lastIngestAt\": \"2026-12-25T05:30:01.985Z\",\n  \"stationObservations\": 4174,\n  \"lastStationIngestAt\": \"2026-12-25T05:30:03.114Z\"\n}"
             }
           ]
         }
@@ -835,6 +835,217 @@
       ]
     },
     {
+      "name": "Ground stations",
+      "description": "Measurements at one spot, separate from the modelled city readings. Run these in order: the first one picks the station for the second.",
+      "item": [
+        {
+          "name": "Ground stations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 200 and the response can be cached for 5 minutes', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.equal('public, max-age=300');",
+                  "});",
+                  "",
+                  "const body = pm.response.json();",
+                  "",
+                  "pm.test('says that the data is measured at one spot', () => {",
+                  "  pm.expect(body.sources[0].note).to.match(/one spot/i);",
+                  "});",
+                  "",
+                  "// Empty when the server has no OPENAQ_API_KEY.",
+                  "pm.test('every reading has a time and an attribution', () => {",
+                  "  body.readings.forEach((reading) => {",
+                  "    pm.expect(Date.parse(reading.observedAt), 'observedAt').to.be.below(Date.now());",
+                  "    pm.expect(reading.station.attribution).to.be.a('string').and.not.empty;",
+                  "  });",
+                  "});",
+                  "",
+                  "pm.test('only current readings have an AQI', () => {",
+                  "  body.readings.forEach(({ status, aqi }) => {",
+                  "    pm.expect(status).to.be.oneOf(['current', 'stale', 'insufficient', 'suspect']);",
+                  "    if (status === 'current') pm.expect(aqi).to.be.within(0, 500);",
+                  "    else pm.expect(aqi).to.equal(null);",
+                  "  });",
+                  "});",
+                  "",
+                  "// The next request uses the first station.",
+                  "if (body.readings.length > 0) pm.collectionVariables.set('stationId', body.readings[0].station.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/stations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations"
+              ]
+            },
+            "description": "Sensors that measure the air at one spot. Never mixed into the city readings. Empty until the server has an `OPENAQ_API_KEY`."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/stations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "stations"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "public, max-age=300"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"generatedAt\": \"2026-12-29T15:56:56.132Z\",\n  \"sources\": [\n    {\n      \"id\": \"openaq\",\n      \"name\": \"Ground sensors via OpenAQ\",\n      \"attribution\": \"OpenAQ and the station owners. Each station lists its own attribution and licence.\",\n      \"url\": \"https://openaq.org\",\n      \"note\": \"Measured at one spot by a single sensor, not a city-wide value. Low-cost sensors can read high in humid air.\"\n    }\n  ],\n  \"readings\": [\n    {\n      \"station\": {\n        \"id\": \"openaq-6135351\",\n        \"cityId\": \"lahore\",\n        \"name\": \"Hiking & Mountaineering Club GCU Lahore\",\n        \"nameUr\": \"ہائیکنگ اینڈ ماؤنٹینیئرنگ کلب جی سی یو لاہور\",\n        \"lat\": 31.5741,\n        \"lon\": 74.308,\n        \"instrument\": \"AirVisual\",\n        \"isReferenceMonitor\": false,\n        \"attribution\": \"Pakistan Air Quality Initiative (PAQI پاکی), via Hawanama and OpenAQ (CC BY 4.0)\",\n        \"url\": \"https://explore.openaq.org/locations/6135351\"\n      },\n      \"status\": \"current\",\n      \"aqi\": 359,\n      \"categoryId\": \"hazardous\",\n      \"dominantPollutant\": \"pm25\",\n      \"exceedsScale\": false,\n      \"pm25\": 254.9,\n      \"pm10\": null,\n      \"observedAt\": \"2026-12-29T12:00:00.000Z\",\n      \"sourceId\": \"openaq\"\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Ground station history",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Without an OPENAQ_API_KEY the server knows no stations.",
+                  "if (pm.response.code === 404) {",
+                  "  pm.test('says that the station is unknown', () => pm.expect(pm.response.json().error).to.equal('Unknown station'));",
+                  "} else {",
+                  "  const body = pm.response.json();",
+                  "",
+                  "  pm.test('status is 200 and the response can be cached for 5 minutes', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get('Cache-Control')).to.equal('public, max-age=300');",
+                  "  });",
+                  "",
+                  "  pm.test('has the station and one point per hour at most, oldest first', () => {",
+                  "    pm.expect(body.station.id).to.equal(pm.variables.get('stationId'));",
+                  "    const times = body.points.map((point) => Date.parse(point.time));",
+                  "    times.forEach((time, i) => {",
+                  "      pm.expect(time % 3600000, 'starts on the hour').to.equal(0);",
+                  "      if (i > 0) pm.expect(time, 'later than the point before').to.be.above(times[i - 1]);",
+                  "    });",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/stations/:id/history?hours={{historyHours}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "history"
+              ],
+              "query": [
+                {
+                  "key": "hours",
+                  "value": "{{historyHours}}",
+                  "description": "Whole number from 1 to 720. Default 72"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "{{stationId}}",
+                  "description": "Station id from GET /v1/stations"
+                }
+              ]
+            },
+            "description": "Hourly values from one station. Hours it didn't report are left out."
+          },
+          "response": [
+            {
+              "name": "200 OK (6 hours)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/v1/stations/:id/history?hours=6",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "v1",
+                    "stations",
+                    ":id",
+                    "history"
+                  ],
+                  "query": [
+                    {
+                      "key": "hours",
+                      "value": "6",
+                      "description": "Whole number from 1 to 720. Default 72"
+                    }
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "openaq-6135351",
+                      "description": "Station id from GET /v1/stations"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "public, max-age=300"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"station\": {\n    \"id\": \"openaq-6135351\",\n    \"cityId\": \"lahore\",\n    \"name\": \"Hiking & Mountaineering Club GCU Lahore\",\n    \"nameUr\": \"ہائیکنگ اینڈ ماؤنٹینیئرنگ کلب جی سی یو لاہور\",\n    \"lat\": 31.5741,\n    \"lon\": 74.308,\n    \"instrument\": \"AirVisual\",\n    \"isReferenceMonitor\": false,\n    \"attribution\": \"Pakistan Air Quality Initiative (PAQI پاکی), via Hawanama and OpenAQ (CC BY 4.0)\",\n    \"url\": \"https://explore.openaq.org/locations/6135351\"\n  },\n  \"hours\": 6,\n  \"sourceId\": \"openaq\",\n  \"points\": [\n    {\n      \"time\": \"2026-12-29T10:00:00.000Z\",\n      \"pm25\": 258,\n      \"pm10\": null,\n      \"aqi\": 366\n    },\n    {\n      \"time\": \"2026-12-29T11:00:00.000Z\",\n      \"pm25\": 226,\n      \"pm10\": null,\n      \"aqi\": 302\n    },\n    {\n      \"time\": \"2026-12-29T12:00:00.000Z\",\n      \"pm25\": 237,\n      \"pm10\": null,\n      \"aqi\": 324\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Errors",
       "description": "Wrong requests must fail with a clear message and must not be cached.",
       "item": [
@@ -1087,6 +1298,48 @@
               ]
             },
             "description": "The history endpoint also rejects unknown cities."
+          },
+          "response": []
+        },
+        {
+          "name": "History of an unknown station",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status is 404 and says what was not found', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().error).to.equal('Unknown station');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/stations/:id/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "v1",
+                "stations",
+                ":id",
+                "history"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "atlantis",
+                  "description": "Station id from GET /v1/stations"
+                }
+              ]
+            },
+            "description": "The station history rejects unknown stations."
           },
           "response": []
         },
@@ -1412,6 +1665,10 @@
     {
       "key": "historyHours",
       "value": "24"
+    },
+    {
+      "key": "stationId",
+      "value": "openaq-6135351"
     }
   ]
 }

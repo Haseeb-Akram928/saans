@@ -61,6 +61,8 @@ Base URL (local): `http://localhost:8787`. Every response is JSON and CORS is op
 | `GET /v1/cities` | Tracked cities with coordinates and Urdu names |
 | `GET /v1/cities/:id` | Current AQI for one city, e.g. `/v1/cities/lahore` |
 | `GET /v1/cities/:id/history?hours=72` | Hourly PM2.5, PM10 and AQI (1–720 hours) |
+| `GET /v1/stations` | Current reading from ground stations, separate from the city estimates |
+| `GET /v1/stations/:id/history?hours=72` | Hourly values from one ground station |
 | `GET /health` | Ingest status and row count |
 
 <details>
@@ -98,11 +100,11 @@ All of this is in [`packages/core`](packages/core/src) and covered by tests.
 | Source | Type | Coverage | Status |
 | --- | --- | --- | --- |
 | [CAMS via Open-Meteo](https://open-meteo.com/en/docs/air-quality-api) | Atmospheric model | Global, ~45 km grid | ✅ Live |
-| [OpenAQ](https://openaq.org) | Ground sensors | Selected stations | 🛠️ Planned |
+| [OpenAQ](https://openaq.org) | Low-cost ground sensors | About 150 stations across Pakistan, mostly PM2.5. Owners include the Pakistan Air Quality Initiative (PAQI) and The Urban Unit, via Hawanama and AirGradient. CC BY 4.0 | 🧪 Needs a free API key |
 | EPD Punjab | Government monitors | Lahore and Punjab | 🛠️ Planned |
 | PurpleAir / community sensors | Low-cost sensors | Neighbourhood-level | 🛠️ Planned |
 
-**Please read this:** the first source is a *model*, not a sensor network. It gives a good estimate of city-wide conditions and trends, but it cannot tell Gulberg apart from Shahdara. Neighbourhood-level detail comes with the sensor sources on the roadmap. The app says this on every page.
+**Please read this:** the first source is a *model*, not a sensor network. It gives a good estimate of city-wide conditions and trends, but it cannot tell Gulberg apart from Shahdara. The app says this on every page. Ground stations are listed separately, with the time and source of each measurement, and never change a city's number.
 
 ## Project structure
 
