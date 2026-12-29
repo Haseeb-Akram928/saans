@@ -1,10 +1,11 @@
-import type { LatestResponse } from '@saans/core';
+import type { LatestResponse, StationReading } from '@saans/core';
 import { useCallback, useEffect, useState } from 'react';
-import { fetchLatest } from './api';
+import { fetchLatest, fetchStations } from './api';
 import { AqiMap } from './components/AqiMap';
 import { CityCard } from './components/CityCard';
 import { CityList } from './components/CityList';
 import { Legend } from './components/Legend';
+import { StationList, stationsInCity } from './components/StationList';
 import { strings, type Lang } from './i18n';
 import { pickCity, readUrlState, withUrlState } from './url-state';
 
@@ -32,6 +33,7 @@ type State =
 export function App() {
   const [lang, setLang] = useState<Lang>(initialLang);
   const [state, setState] = useState<State>({ status: 'loading' });
+  const [stations, setStations] = useState<StationReading[]>([]);
   // Seeded from ?city=, checked against the readings once they load.
   const [selectedId, setSelectedId] = useState<string | null>(() => readUrlState(window.location.search).city);
   const t = strings(lang);
@@ -50,15 +52,28 @@ export function App() {
     }
   }, []);
 
+  // Stations are an extra: if they fail to load, the city view works without them.
+  const loadStations = useCallback(async (signal?: AbortSignal) => {
+    try {
+      setStations((await fetchStations(signal)).readings);
+    } catch {
+      // Keep what we have, like a failed background refresh of the cities.
+    }
+  }, []);
+
   useEffect(() => {
     const controller = new AbortController();
     void load(controller.signal);
-    const timer = setInterval(() => void load(), REFRESH_MS);
+    void loadStations(controller.signal);
+    const timer = setInterval(() => {
+      void load();
+      void loadStations();
+    }, REFRESH_MS);
     return () => {
       controller.abort();
       clearInterval(timer);
     };
-  }, [load]);
+  }, [load, loadStations]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -124,6 +139,16 @@ export function App() {
           )}
           {state.status === 'ready' && readings.length === 0 && <p className="status">{t.empty}</p>}
           {selected && <CityCard reading={selected} lang={lang} t={t} />}
+          {selected && (
+            <StationList
+              // Starts collapsed again for each city.
+              key={selected.city.id}
+              city={selected.city}
+              readings={stationsInCity(stations, selected.city.id)}
+              lang={lang}
+              t={t}
+            />
+          )}
           {readings.length > 0 && (
             <CityList
               readings={readings}

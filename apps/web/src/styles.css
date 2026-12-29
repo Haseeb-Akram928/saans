@@ -378,6 +378,68 @@ button {
   font-variant-numeric: tabular-nums;
 }
 
+/* Says whether a card is the city model or a sensor */
+.card-kind {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---------- Stations ---------- */
+
+.station-card {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+.station-list {
+  margin: 10px 0;
+}
+
+.station {
+  border-top: 1px solid var(--border);
+}
+
+.station-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.station-summary::-webkit-details-marker {
+  display: none;
+}
+
+.station-summary:hover .station-name {
+  text-decoration: underline;
+}
+
+.station-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Nastaliq needs taller lines, or the time runs into the name. */
+html[lang='ur'] .station .city-text {
+  line-height: 2.1;
+}
+
+.station-no-aqi {
+  flex: none;
+  max-width: 45%;
+  text-align: end;
+}
+
+.station-details {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 12px;
+}
+
 /* ---------- Ranking ---------- */
 
 .section-title {

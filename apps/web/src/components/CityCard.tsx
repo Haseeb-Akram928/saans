@@ -18,6 +18,7 @@ export function CityCard({ reading, lang, t }: Props) {
 
   return (
     <section className="card" aria-live="polite">
+      <p className="card-kind">{t.cityKind}</p>
       <div className="card-head">
         <div>
           <h2 className="card-city">{cityName(reading.city, lang)}</h2>
