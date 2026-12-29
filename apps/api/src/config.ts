@@ -3,6 +3,8 @@ export interface Config {
   host: string;
   dbPath: string;
   ingestIntervalMinutes: number;
+  /** Null turns ground stations off. */
+  openAqApiKey: string | null;
 }
 
 function intFromEnv(name: string, fallback: number, min: number): number {
@@ -21,5 +23,6 @@ export function loadConfig(): Config {
     host: process.env.HOST || '0.0.0.0',
     dbPath: process.env.DB_PATH || './data/saans.db',
     ingestIntervalMinutes: intFromEnv('INGEST_INTERVAL_MINUTES', 30, 5),
+    openAqApiKey: process.env.OPENAQ_API_KEY?.trim() || null,
   };
 }
